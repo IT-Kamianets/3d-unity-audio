@@ -51,6 +51,17 @@ namespace ITKamianets.Engine.Audio
         private Voice[] _voices;
         private AudioSource[] _music;
         private int _musicCurrent;
+        // Bumped by every music request: a clip that finishes loading after a newer request (or a stop) is not played.
+        private int _musicGeneration;
+        // Looping sources placed with a scene (a torch, a waterfall): they follow the group volumes like every other sound.
+        private readonly List<Ambient> _ambient = new List<Ambient>();
+
+        private struct Ambient
+        {
+            public AudioSource Source;
+            public float BaseVolume;
+            public SoundGroup Group;
+        }
 
         private EngineAudio()
         {
@@ -122,8 +133,13 @@ namespace ITKamianets.Engine.Audio
         {
             if (TryGetVoice(handle, out var voice))
             {
+                // A new generation: a clip still loading for this sound will not start when it arrives.
+                voice.Generation++;
+                voice.Pending = false;
                 voice.Source.Stop();
                 voice.Event = null;
+                voice.Follow = null;
+                voice.Following = false;
             }
         }
 
@@ -145,9 +161,10 @@ namespace ITKamianets.Engine.Audio
 
             EnsureRunner();
             var index = PickClip(name, soundEvent);
+            var generation = ++_musicGeneration;
             GetClip(soundEvent, index, clip =>
             {
-                if (clip == null)
+                if (clip == null || generation != _musicGeneration)
                 {
                     return;
                 }
@@ -167,6 +184,7 @@ namespace ITKamianets.Engine.Audio
 
         public void StopMusic(float fadeSeconds = 1.5f)
         {
+            _musicGeneration++;
             if (_runner != null)
             {
                 _musicCurrent = 1 - _musicCurrent;
@@ -189,6 +207,7 @@ namespace ITKamianets.Engine.Audio
             EngineStorage.Current.SetFloat(VolumeKey + group.ToString().ToLowerInvariant(), _groupVolumes[group]);
             EngineStorage.Current.Save();
             _runner?.RefreshVolumes();
+            if (_runner == null) RefreshAmbient();
         }
 
         public void SetMasterVolume(float volume)
@@ -197,6 +216,7 @@ namespace ITKamianets.Engine.Audio
             EngineStorage.Current.SetFloat(VolumeKey + "master", MasterVolume);
             EngineStorage.Current.Save();
             _runner?.RefreshVolumes();
+            if (_runner == null) RefreshAmbient();
         }
 
         /// <summary>Routes a group through a mixer group of the game's AudioMixer (for effects such as reverb or ducking).</summary>
@@ -208,6 +228,32 @@ namespace ITKamianets.Engine.Audio
         internal float GroupGain(SoundGroup group)
         {
             return MasterVolume * _groupVolumes[group];
+        }
+
+        /// <summary>
+        /// Puts a looping source the game made itself (scene ambience) under a volume group: it gets the group's mixer
+        /// and follows its volume, now and when it changes.
+        /// </summary>
+        public void RegisterAmbient(AudioSource source, float baseVolume, SoundGroup group = SoundGroup.Effects)
+        {
+            if (source == null)
+            {
+                return;
+            }
+
+            _ambient.RemoveAll(entry => entry.Source == null || entry.Source == source);
+            _ambient.Add(new Ambient { Source = source, BaseVolume = Mathf.Max(0f, baseVolume), Group = group });
+            source.outputAudioMixerGroup = MixerGroup(group);
+            source.volume = baseVolume * GroupGain(group);
+        }
+
+        private void RefreshAmbient()
+        {
+            _ambient.RemoveAll(entry => entry.Source == null);
+            foreach (var entry in _ambient)
+            {
+                entry.Source.volume = entry.BaseVolume * GroupGain(entry.Group);
+            }
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -269,6 +315,7 @@ namespace ITKamianets.Engine.Audio
             voice.Generation++;
             voice.Event = soundEvent;
             voice.Follow = follow;
+            voice.Following = follow != null;
             voice.BaseVolume = Random.Range(soundEvent.Volume.x, soundEvent.Volume.y) * Mathf.Max(0f, volumeScale);
             voice.Started = Time.unscaledTime;
             voice.Pending = true;
@@ -449,6 +496,9 @@ namespace ITKamianets.Engine.Audio
 
             // Waiting for its clip to load.
             public bool Pending;
+
+            // Started attached to an object: when that object is destroyed, a looping sound stops with it.
+            public bool Following;
         }
 
         /// <summary>Moves attached sounds, frees finished voices, fades music. Hidden, kept across scenes.</summary>
@@ -479,6 +529,8 @@ namespace ITKamianets.Engine.Audio
                         voice.Source.volume = voice.BaseVolume * Audio.GroupGain(voice.Event.Group);
                     }
                 }
+
+                Audio.RefreshAmbient();
             }
 
             private void Update()
@@ -500,6 +552,18 @@ namespace ITKamianets.Engine.Audio
                     if (voice.Follow != null)
                     {
                         voice.Source.transform.position = voice.Follow.position;
+                    }
+                    else if (voice.Following)
+                    {
+                        // What it followed is gone. A one-shot plays out where it was; a loop would play there forever.
+                        voice.Following = false;
+                        if (voice.Source.loop)
+                        {
+                            voice.Generation++;
+                            voice.Pending = false;
+                            voice.Source.Stop();
+                            voice.Event = null;
+                        }
                     }
                 }
 
