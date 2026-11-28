@@ -1,0 +1,28 @@
+{
+    "name": "ITKamianets.Engine.Audio.Footsteps",
+    "rootNamespace": "ITKamianets.Engine.Audio",
+    "references": [
+        "ITKamianets.Engine.Core",
+        "ITKamianets.Engine.Audio",
+        "ITKamianets.Engine.Character",
+        "ITKamianets.Engine.Scene",
+        "ITKamianets.Engine.Assets"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "ITKP_HAS_CHARACTER"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.itkamianets.3d-unity-character",
+            "expression": "",
+            "define": "ITKP_HAS_CHARACTER"
+        }
+    ],
+    "noEngineReferences": false
+}

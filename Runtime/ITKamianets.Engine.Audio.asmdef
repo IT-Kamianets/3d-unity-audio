@@ -4,8 +4,7 @@
     "references": [
         "ITKamianets.Engine.Core",
         "ITKamianets.Engine.Scene",
-        "ITKamianets.Engine.Assets",
-        "ITKamianets.Engine.Character"
+        "ITKamianets.Engine.Assets"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
