@@ -104,3 +104,8 @@ InitTestScene*.unity*
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Release toolchain and Node
+node_modules/
+.release/node_modules/
+npm-debug.log*
