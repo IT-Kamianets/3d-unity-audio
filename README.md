@@ -4,6 +4,28 @@
 
 It covers positional 3D sound, sound events with variations, footsteps by surface, volume groups, and music.
 
+### Install
+
+In Unity open Window > Package Manager > + > Add package from git URL and enter the URL with the version tag:
+
+```text
+https://github.com/IT-Kamianets/3d-unity-audio.git#v<version>
+```
+
+or add it to `Packages/manifest.json` of the game (pin a tag, never a branch):
+
+```json
+{
+  "dependencies": {
+    "com.itkamianets.3d-unity-audio": "https://github.com/IT-Kamianets/3d-unity-audio.git#v0.2.0"
+  }
+}
+```
+
+The versions are the tags `v0.2.0`, `v0.3.0` and so on, listed on the [releases page](https://github.com/IT-Kamianets/3d-unity-audio/releases) with their changelog. Unity needs 6000.6 or newer.
+
+The packages it depends on are listed in `package.json`; add them to the game's `Packages/manifest.json` the same way.
+
 ### Logic
 
 A game plays a **sound event by name**, not a file: `footstep.stone` picks one of several clips and varies pitch and volume, so repeated sounds never feel copy-pasted. Changing the sound of an event is a data change, not a code change.
