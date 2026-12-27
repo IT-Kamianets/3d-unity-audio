@@ -5,7 +5,7 @@ variations, positional 3D sound from a voice pool, volume groups saved per playe
 footsteps by surface. It knows nothing about game rules or networking: it plays what it is told. Namespace
 `ITKamianets.Engine.Audio`; assemblies `ITKamianets.Engine.Audio` (Runtime, references Core, Scene, Assets) and
 `ITKamianets.Engine.Audio.Footsteps` (optional, see traps). Depends on `3d-unity-core`, `3d-unity-scene`,
-`3d-unity-assets` (declared in `package.json`). Unity 6000.6. Version in `package.json`.
+`3d-unity-assets` (declared in `package.json`). Unity 6000.7. Version in `package.json`.
 
 ## Public API by file
 
@@ -56,7 +56,7 @@ footsteps by surface. It knows nothing about game rules or networking: it plays 
 
 CI does not run Unity (no license): C# is not compiled and `Tests/` do not run there. CI checks the changeset,
 `package.json`, the `.meta` pairs and the release step. Compile and run the Test Runner (EditMode and PlayMode)
-in Unity 6000.6 before opening a pull request and say so in it.
+in Unity 6000.7 before opening a pull request and say so in it.
 
 ## Releasing
 

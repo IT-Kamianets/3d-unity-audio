@@ -3,7 +3,7 @@
   "version": "0.2.0",
   "displayName": "IT-Kamianets 3D Engine: Unity Audio",
   "description": "Positional 3D sound, sound events with variations, footsteps by surface, volume groups and music. Clips load by id through 3d-unity-assets.",
-  "unity": "6000.6",
+  "unity": "6000.7",
   "license": "MIT",
   "author": {
     "name": "IT Kamianets"
